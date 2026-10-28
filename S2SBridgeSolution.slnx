@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="S2SBridge.API/S2SBridge.API.csproj" />
+  <Project Path="S2SBridge.Application/S2SBridge.Application.csproj" />
+  <Project Path="S2SBridge.Domain/S2SBridge.Domain.csproj" />
+  <Project Path="S2SBridge.Infrastructure/S2SBridge.Infrastructure.csproj" />
+</Solution>

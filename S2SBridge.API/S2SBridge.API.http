@@ -1,0 +1,6 @@
+@S2SBridge.API_HostAddress = http://localhost:5165
+
+GET {{S2SBridge.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
