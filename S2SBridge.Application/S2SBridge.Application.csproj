@@ -7,7 +7,26 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="MediatR" Version="14.2.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\S2SBridge.Domain\S2SBridge.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="CQRS\Administration\Commands\" />
+    <Folder Include="CQRS\Administration\Queries\" />
+    <Folder Include="CQRS\Career\Commands\" />
+    <Folder Include="CQRS\Career\Queries\" />
+    <Folder Include="CQRS\Startup\Commands\" />
+    <Folder Include="CQRS\Startup\Queries\" />
+    <Folder Include="CQRS\Student\Commands\" />
+    <Folder Include="CQRS\Student\Queries\" />
+    <Folder Include="CQRS\Team\Commands\" />
+    <Folder Include="CQRS\Team\Queries\" />
   </ItemGroup>
 
 </Project>
