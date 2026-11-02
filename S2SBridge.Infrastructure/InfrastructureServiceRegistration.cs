@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using S2SBridge.Application.Interfaces;
+using S2SBridge.Application.Interfaces.Authentication;
+using S2SBridge.Infrastructure.AuthenticationServices.Services;
+using S2SBridge.Infrastructure.AuthenticationServices.Settings;
 using S2SBridge.Infrastructure.Identity;
 using S2SBridge.Infrastructure.Identity.Seeding;
 using S2SBridge.Infrastructure.Persistence;
@@ -44,6 +47,11 @@ namespace S2SBridge.Infrastructure
 
             services.AddScoped(typeof(IGenericRepository<>),typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            services.Configure<JwtSettings>(
+                    configuration.GetSection(JwtSettings.SectionName));
+            services.AddScoped<IJwtTokenService, JwtTokenService>();
+
             return services;
         }
     }
