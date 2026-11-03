@@ -48,9 +48,12 @@ namespace S2SBridge.Infrastructure
             services.AddScoped(typeof(IGenericRepository<>),typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+            #region Authentication Services
             services.Configure<JwtSettings>(
                     configuration.GetSection(JwtSettings.SectionName));
             services.AddScoped<IJwtTokenService, JwtTokenService>();
+            services.AddScoped<IAccountRegistrationService,AccountRegistrationService>();
+            #endregion
 
             return services;
         }

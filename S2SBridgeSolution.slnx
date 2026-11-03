@@ -3,4 +3,5 @@
   <Project Path="S2SBridge.Application/S2SBridge.Application.csproj" />
   <Project Path="S2SBridge.Domain/S2SBridge.Domain.csproj" />
   <Project Path="S2SBridge.Infrastructure/S2SBridge.Infrastructure.csproj" />
+  <Project Path="S2SBridge.Tests/S2SBridge.Tests.csproj" Id="e3f41dc5-9e5d-4303-94a8-862f27b0b287" />
 </Solution>
