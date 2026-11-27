@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using S2SBridge.Application.Authentication.Settings;
 using S2SBridge.Application.Interfaces;
 using S2SBridge.Application.Interfaces.Authentication;
 using S2SBridge.Infrastructure.AuthenticationServices.Services;
@@ -11,6 +12,7 @@ using S2SBridge.Infrastructure.Identity.Seeding;
 using S2SBridge.Infrastructure.Persistence;
 using S2SBridge.Infrastructure.Persistence.Seeding;
 using S2SBridge.Infrastructure.Repositories;
+using StackExchange.Redis;
 
 namespace S2SBridge.Infrastructure
 {
@@ -50,15 +52,47 @@ namespace S2SBridge.Infrastructure
 
             #endregion
 
+            #region Seeding
             services.AddKeyedScoped<IDataSeeder, IdentityDataSeeder>("Identity");
             services.AddKeyedScoped<IDataSeeder, BusinessDataSeeder>("Business");
+            #endregion
 
+            #region Repositories & Unit of Work
             services.AddScoped(typeof(IGenericRepository<>),typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            #endregion
 
+            #region Authentication Services
             services.Configure<JwtSettings>(
                     configuration.GetSection(JwtSettings.SectionName));
             services.AddScoped<IJwtTokenService, JwtTokenService>();
+            services.AddScoped<IAccountRegistrationService,AccountRegistrationService>();
+            services.AddOptions<EmailVerificationOptions>()
+                    .Bind(configuration.GetSection(
+                        EmailVerificationOptions.SectionName))
+                    .Validate(options => options.OtpLength == 6,"OTP length must be 6 digits.")
+                    .Validate(options => options.ExpirationMinutes > 0,"OTP expiration must be positive.")
+                    .Validate(options => options.MaxFailedAttempts > 0,"Maximum failed attempts must be positive.")
+                    .Validate(options => options.ResendCooldownSeconds > 0,"Resend cooldown must be positive.")
+                    .Validate(options => options.MaxOtpRequestsPerWindow > 0,"Maximum OTP requests must be positive.")
+                    .Validate(options => options.RateLimitWindowMinutes > 0,"Rate limit window must be positive.")
+                    .ValidateOnStart();
+            services.AddScoped<IEmailVerificationService,EmailVerificationService>();
+            #endregion
+
+            #region Redis
+            var redisConnection =configuration.GetConnectionString("RedisConnection")
+                ?? throw new InvalidOperationException(
+                    "RedisConnection is missing.");
+
+            services.AddSingleton<IConnectionMultiplexer>(_ =>ConnectionMultiplexer.Connect(redisConnection));
+
+            services.AddScoped<IEmailVerificationOtpStore,RedisEmailVerificationOtpStore>();
+            services.Configure<OtpSecurityOptions>(configuration.GetSection(OtpSecurityOptions.SectionName));
+            services.AddScoped<IOtpCodeService, OtpCodeService>();
+            services.Configure<SmtpEmailOptions>(configuration.GetSection(SmtpEmailOptions.SectionName));
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+            #endregion
 
             services.AddScoped<IAuthenticationService,
                 AuthenticationService>();

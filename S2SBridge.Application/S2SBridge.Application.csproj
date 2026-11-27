@@ -17,15 +17,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="CQRS\Administration\Orchestrators\" />
     <Folder Include="CQRS\Administration\Commands\" />
     <Folder Include="CQRS\Administration\Queries\" />
     <Folder Include="CQRS\Career\Commands\" />
+    <Folder Include="CQRS\Career\Orchestrators\" />
     <Folder Include="CQRS\Career\Queries\" />
     <Folder Include="CQRS\Startup\Commands\" />
+    <Folder Include="CQRS\Startup\Orchestrators\" />
     <Folder Include="CQRS\Startup\Queries\" />
     <Folder Include="CQRS\Student\Commands\" />
+    <Folder Include="CQRS\Student\Orchestrators\" />
     <Folder Include="CQRS\Student\Queries\" />
     <Folder Include="CQRS\Team\Commands\" />
+    <Folder Include="CQRS\Team\Orchestrators\" />
     <Folder Include="CQRS\Team\Queries\" />
   </ItemGroup>
 

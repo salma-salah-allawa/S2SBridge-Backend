@@ -26,7 +26,6 @@ namespace S2SBridge.API
 
             await app.MigrationAndSeedAsync();
 
-
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
