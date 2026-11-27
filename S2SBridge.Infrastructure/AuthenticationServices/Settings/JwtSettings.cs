@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace S2SBridge.Infrastructure.AuthenticationServices.Settings
+﻿namespace S2SBridge.Infrastructure.AuthenticationServices.Settings
 {
     public sealed class JwtSettings
     {

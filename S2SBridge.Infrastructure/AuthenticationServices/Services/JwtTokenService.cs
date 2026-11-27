@@ -2,8 +2,6 @@
 using Microsoft.IdentityModel.Tokens;
 using S2SBridge.Application.Interfaces.Authentication;
 using S2SBridge.Infrastructure.AuthenticationServices.Settings;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -18,6 +16,9 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
         {
             _jwtSettings = options.Value;
         }
+
+        public int AccessTokenExpirationSeconds =>
+            _jwtSettings.AccessTokenExpirationMinutes * 60;
 
         public string GenerateAccessToken(
             Guid userId,
@@ -55,8 +56,8 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
                 issuer: _jwtSettings.Issuer,
                 audience: _jwtSettings.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(
-                    _jwtSettings.AccessTokenExpirationMinutes),// بنحوله لوقت فعلا بعد ربع ساعه
+                expires: DateTime.UtcNow.AddSeconds(
+                    AccessTokenExpirationSeconds),
                 signingCredentials: credentials);
 
             return new JwtSecurityTokenHandler()

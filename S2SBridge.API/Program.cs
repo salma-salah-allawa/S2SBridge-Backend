@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Identity;
 using S2SBridge.API.Extensions;
 using S2SBridge.Application;
 using S2SBridge.Infrastructure;
+using S2SBridge.Infrastructure.Identity;
 namespace S2SBridge.API
 {
     public class Program
@@ -17,6 +19,8 @@ namespace S2SBridge.API
             builder.Services.AddDataProtection();
             builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.AddApplicationServices();
+            builder.Services.AddJwtAuthentication(builder.Configuration);
+            builder.Services.AddAuthorization();
 
             var app = builder.Build();
 

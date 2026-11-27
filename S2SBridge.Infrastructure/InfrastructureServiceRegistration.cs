@@ -36,10 +36,18 @@ namespace S2SBridge.Infrastructure
                 options.Password.RequireLowercase = true;
                 options.Password.RequireUppercase = true;
                 options.Password.RequireNonAlphanumeric = true;
+                options.Lockout.AllowedForNewUsers = true;
+
+                options.Lockout.MaxFailedAccessAttempts = 5;
+
+                options.Lockout.DefaultLockoutTimeSpan =
+                    TimeSpan.FromMinutes(15);
             })
-            .AddRoles<IdentityRole<Guid>>()
+           .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<ApplicationIdentityDbContext>()
-            .AddDefaultTokenProviders();
+            .AddSignInManager()
+               .AddDefaultTokenProviders();
+
             #endregion
 
             services.AddKeyedScoped<IDataSeeder, IdentityDataSeeder>("Identity");
@@ -52,6 +60,17 @@ namespace S2SBridge.Infrastructure
                     configuration.GetSection(JwtSettings.SectionName));
             services.AddScoped<IJwtTokenService, JwtTokenService>();
 
+            services.AddScoped<IAuthenticationService,
+                AuthenticationService>();
+            services.AddOptions<RefreshTokenSettings>()
+                .Bind(configuration.GetSection(
+                    RefreshTokenSettings.SectionName))
+                .Validate(x => x.ExpirationDays > 0,
+                    "Refresh token expiration must be positive.")
+                .ValidateOnStart();
+
+            services.AddScoped<IRefreshTokenService,
+                RefreshTokenService>();
             return services;
         }
     }
