@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using Microsoft.Extensions.Logging;
+using Moq;
 using S2SBridge.Application.Common.Results;
 using S2SBridge.Application.CQRS.Authentication.Commands.Register.RegisterStudent;
 using S2SBridge.Application.Interfaces;
@@ -12,6 +13,8 @@ public class RegisterStudentCommandHandlerTests
     private readonly Mock<IAccountRegistrationService> _accountService;
     private readonly Mock<IGenericRepository<StudentProfile>> _repository;
     private readonly Mock<IUnitOfWork> _unitOfWork;
+    private readonly Mock<IEmailVerificationService> _emailVerificationService;
+    private readonly Mock<ILogger<RegisterStudentCommandHandler>> _logger;
 
     private readonly RegisterStudentCommandHandler _handler;
 
@@ -20,11 +23,16 @@ public class RegisterStudentCommandHandlerTests
         _accountService = new Mock<IAccountRegistrationService>();
         _repository = new Mock<IGenericRepository<StudentProfile>>();
         _unitOfWork = new Mock<IUnitOfWork>();
+        _emailVerificationService = new Mock<IEmailVerificationService>();
+        _logger = new Mock<ILogger<RegisterStudentCommandHandler>>();
+
 
         _handler = new RegisterStudentCommandHandler(
             _accountService.Object,
             _repository.Object,
-            _unitOfWork.Object
+            _unitOfWork.Object,
+            _emailVerificationService.Object,
+            _logger.Object
         );
     }
 

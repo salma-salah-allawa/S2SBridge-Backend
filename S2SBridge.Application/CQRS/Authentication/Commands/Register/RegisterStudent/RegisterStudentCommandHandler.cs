@@ -1,4 +1,6 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Logging;
+using S2SBridge.Application.Authentication.Enums;
 using S2SBridge.Application.Common.Results;
 using S2SBridge.Application.Interfaces;
 using S2SBridge.Application.Interfaces.Authentication;
@@ -11,12 +13,18 @@ namespace S2SBridge.Application.CQRS.Authentication.Commands.Register.RegisterSt
         private readonly IAccountRegistrationService _accountService;
         private readonly IGenericRepository<StudentProfile> _studentRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IEmailVerificationService _emailVerificationService;
 
-        public RegisterStudentCommandHandler(IAccountRegistrationService accountService,IGenericRepository<StudentProfile> studentRepository,IUnitOfWork unitOfWork)
+        private readonly ILogger<RegisterStudentCommandHandler> _logger;
+
+
+        public RegisterStudentCommandHandler(IAccountRegistrationService accountService,IGenericRepository<StudentProfile> studentRepository,IUnitOfWork unitOfWork,IEmailVerificationService emailVerificationService,ILogger<RegisterStudentCommandHandler> logger)
         {
             _accountService = accountService;
             _studentRepository = studentRepository;
             _unitOfWork = unitOfWork;
+            _emailVerificationService = emailVerificationService;
+            _logger = logger;
         }
 
         public async Task<ResultT<Guid>> Handle(RegisterStudentCommand request,CancellationToken cancellationToken)
@@ -57,6 +65,27 @@ namespace S2SBridge.Application.CQRS.Authentication.Commands.Register.RegisterSt
                 }
 
                 return ResultT<Guid>.Failure(new Error("Account.ProfileCreationFailed","Failed to create student profile.",ErrorType.Failure));
+            }
+
+            try
+            {
+                var issueResult = await _emailVerificationService.SendVerificationCodeAsync(userId,request.Email.Trim(),cancellationToken);
+
+                if (issueResult != OtpIssueResult.Success)
+                {
+                    _logger.LogWarning(
+                        "Verification OTP was not issued for user {UserId}. Reason: {Reason}",
+                        userId,
+                        issueResult);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,"Failed to send verification email for user {UserId}",userId);
             }
 
             return ResultT<Guid>.Success(userId);
