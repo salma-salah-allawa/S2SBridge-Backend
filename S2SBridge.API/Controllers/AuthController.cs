@@ -1,10 +1,4 @@
-﻿using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
-
-namespace S2SBridge.API.Controllers
+﻿namespace S2SBridge.API.Controllers
 {
     public sealed class AuthController : ApiBaseController
     {

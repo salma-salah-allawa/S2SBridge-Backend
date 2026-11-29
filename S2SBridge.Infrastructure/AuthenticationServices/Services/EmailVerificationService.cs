@@ -11,12 +11,12 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
     public class EmailVerificationService : IEmailVerificationService
     {
         private readonly IOtpCodeService _otpCodeService;
-        private readonly IEmailVerificationOtpStore _otpStore;
+        private readonly IOtpStore _otpStore;
         private readonly IEmailSender _emailSender;
         private readonly EmailVerificationOptions _options;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public EmailVerificationService(IOtpCodeService otpCodeService, IEmailVerificationOtpStore otpStore, IEmailSender emailSender, IOptions<EmailVerificationOptions> options, UserManager<ApplicationUser> userManager)
+        public EmailVerificationService(IOtpCodeService otpCodeService, IOtpStore otpStore, IEmailSender emailSender, IOptions<EmailVerificationOptions> options, UserManager<ApplicationUser> userManager)
         {
             _otpCodeService = otpCodeService;
             _otpStore = otpStore;
@@ -28,12 +28,19 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
         {
             var code = _otpCodeService.GenerateCode();
 
-            var otpDigest = _otpCodeService.ComputeDigest(userId, code);
+            var otpDigest = _otpCodeService.ComputeDigest(userId, code, OtpPurpose.EmailVerification);
 
             var expirationTime = TimeSpan.FromMinutes(_options.ExpirationMinutes);
 
-            var issueResult = await _otpStore.TryIssueAsync(userId,otpDigest,expirationTime,TimeSpan.FromSeconds(_options.ResendCooldownSeconds),_options.MaxOtpRequestsPerWindow,TimeSpan.FromMinutes(_options.RateLimitWindowMinutes),cancellationToken);
-
+            var issueResult = await _otpStore.TryIssueAsync(
+                userId,
+                OtpPurpose.EmailVerification,
+                otpDigest,
+                TimeSpan.FromMinutes(5),
+                TimeSpan.FromSeconds(60),
+                5,
+                TimeSpan.FromMinutes(60),
+                cancellationToken);
             if (issueResult != OtpIssueResult.Success)
                 return issueResult;
 
@@ -62,8 +69,14 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
             if (user.EmailConfirmed)
                 return Result.Success();
 
-            var otpDigest = _otpCodeService.ComputeDigest(user.Id,otpCode);
-            var verificationResult =await _otpStore.VerifyAndConsumeAsync(user.Id,otpDigest,_options.MaxFailedAttempts,cancellationToken);
+            var otpDigest = _otpCodeService.ComputeDigest(user.Id,otpCode, OtpPurpose.EmailVerification);
+
+            var verificationResult = await _otpStore.VerifyAndConsumeAsync(
+                user.Id,
+                OtpPurpose.EmailVerification,
+                otpDigest,
+                _options.MaxFailedAttempts,
+                cancellationToken);
 
             switch (verificationResult)
             {

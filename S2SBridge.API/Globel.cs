@@ -1,0 +1,12 @@
+﻿global using MediatR;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using S2SBridge.Application.CQRS.Authentication.Commands.Register.RegisterFounder;
+global using S2SBridge.Application.CQRS.Authentication.Commands.Register.RegisterStudent;
+global using S2SBridge.Application.CQRS.Authentication.Commands.ResendVerificationOtp;
+global using S2SBridge.Application.CQRS.Authentication.Commands.VerifyEmail;
+global using S2SBridge.Application.CQRS.Authentication.Commands.ForgetPassword;
+global using S2SBridge.Application.CQRS.Authentication.Commands.ValidateOtp;
+global using S2SBridge.Application.CQRS.Authentication.Commands.ResetPassword;
+global using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
+global using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
