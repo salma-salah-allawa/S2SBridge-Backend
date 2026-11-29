@@ -1,4 +1,7 @@
-﻿namespace S2SBridge.API.Controllers
+﻿using Microsoft.AspNetCore.RateLimiting;
+using S2SBridge.API.RateLimiting;
+
+namespace S2SBridge.API.Controllers
 {
     public sealed class AuthController : ApiBaseController
     {
@@ -11,6 +14,7 @@
 
         [AllowAnonymous]
         [HttpPost("login")]
+        [EnableRateLimiting(RateLimitPolicies.Login)]
         public async Task<ActionResult<LoginResponseDto>> Login(
        [FromBody] LoginCommand command,
        CancellationToken cancellationToken)
@@ -46,6 +50,7 @@
 
         [AllowAnonymous]
         [HttpPost("refresh-token")]
+        [EnableRateLimiting(RateLimitPolicies.RefreshToken)]
         public async Task<ActionResult<RefreshTokenResponseDto>> RefreshToken(
     CancellationToken cancellationToken)
         {
