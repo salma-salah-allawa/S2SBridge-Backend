@@ -1,6 +1,6 @@
 ﻿using S2SBridge.Application.Common.Results;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
+using S2SBridge.Application.CQRS.Authentication.Commands.Login;
+using S2SBridge.Application.CQRS.Authentication.Commands.RefreshToken;
 
 namespace S2SBridge.Application.Interfaces.Authentication
 {

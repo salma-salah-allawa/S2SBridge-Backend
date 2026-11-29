@@ -1,15 +1,16 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken
+namespace S2SBridge.Application.CQRS.Authentication.Commands.Login
 {
-    public sealed record RefreshTokenResponseDto(
+    public sealed record LoginResponseDto(
         string AccessToken,
-        int ExpiresIn
+        int ExpiresIn,
+        LoginUserDto User
     )
     {
         [JsonIgnore]
-        public string RefreshToken { get; init; }
-            = string.Empty;
+        public string RefreshToken { get; init; } =
+            string.Empty;
 
         [JsonIgnore]
         public DateTime RefreshTokenExpiresAtUtc
