@@ -1,0 +1,17 @@
+﻿global using S2SBridge.Application.Interfaces.Authentication;
+global using S2SBridge.Application.Authentication.Enums;
+global using StackExchange.Redis;
+global using Hangfire.Dashboard;
+global using Hangfire;
+global using Microsoft.Extensions.Configuration;
+global using System.Text;
+global using Microsoft.AspNetCore.DataProtection;
+global using System.Text.Json;
+global using Microsoft.Extensions.Options;
+global using S2SBridge.Infrastructure.AuthenticationServices.Settings;
+global using System.Security.Cryptography;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using S2SBridge.Application.Common.Results;
+global using S2SBridge.Infrastructure.Identity;

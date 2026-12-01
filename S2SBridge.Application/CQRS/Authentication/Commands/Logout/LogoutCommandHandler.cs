@@ -1,8 +1,8 @@
-using MediatR;
+﻿using MediatR;
 using S2SBridge.Application.Common.Results;
 using S2SBridge.Application.Interfaces.Authentication;
 
-namespace S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Logout;
+namespace S2SBridge.Application.CQRS.Authentication.Commands.Logout;
 
 public sealed class LogoutCommandHandler(IAuthenticationService authenticationService) : IRequestHandler<LogoutCommand, Result>
 {
@@ -12,3 +12,4 @@ public sealed class LogoutCommandHandler(IAuthenticationService authenticationSe
         return Result.Success();
     }
 }
+

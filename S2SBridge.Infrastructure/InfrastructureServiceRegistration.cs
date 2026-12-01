@@ -7,6 +7,7 @@ using S2SBridge.Application.Interfaces;
 using S2SBridge.Application.Interfaces.Authentication;
 using S2SBridge.Infrastructure.AuthenticationServices.Services;
 using S2SBridge.Infrastructure.AuthenticationServices.Settings;
+using S2SBridge.Infrastructure.BackgroundJobs;
 using S2SBridge.Infrastructure.Identity;
 using S2SBridge.Infrastructure.Identity.Seeding;
 using S2SBridge.Infrastructure.Persistence;
@@ -78,6 +79,7 @@ namespace S2SBridge.Infrastructure
                     .Validate(options => options.RateLimitWindowMinutes > 0,"Rate limit window must be positive.")
                     .ValidateOnStart();
             services.AddScoped<IEmailVerificationService,EmailVerificationService>();
+            services.AddScoped<IPasswordRecoveryService,PasswordRecoveryService>();
             #endregion
 
             #region Redis
@@ -87,11 +89,64 @@ namespace S2SBridge.Infrastructure
 
             services.AddSingleton<IConnectionMultiplexer>(_ =>ConnectionMultiplexer.Connect(redisConnection));
 
-            services.AddScoped<IEmailVerificationOtpStore,RedisEmailVerificationOtpStore>();
+            services.AddScoped<IOtpStore, RedisOtpStore>();
             services.Configure<OtpSecurityOptions>(configuration.GetSection(OtpSecurityOptions.SectionName));
             services.AddScoped<IOtpCodeService, OtpCodeService>();
             services.Configure<SmtpEmailOptions>(configuration.GetSection(SmtpEmailOptions.SectionName));
             services.AddScoped<IEmailSender, SmtpEmailSender>();
+            #endregion
+
+            #region BackgroundJob
+            services.AddTransient<SendEmailBackgroundJob>();
+
+            services.AddScoped<
+                IEmailJobScheduler,
+                HangfireEmailJobScheduler>();
+
+            var hangfireConnectionString =
+                configuration.GetConnectionString("DefaultConnection");
+
+            if (string.IsNullOrWhiteSpace(hangfireConnectionString))
+            {
+                throw new InvalidOperationException(
+                    "DefaultConnection is missing from configuration.");
+            }
+
+            services.AddHangfire(hangfireConfig =>
+            {
+                hangfireConfig
+                    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UseSqlServerStorage(hangfireConnectionString);
+            });
+
+            services.AddHangfireServer();
+            #endregion
+
+            #region Data Protection
+            var keysPath = configuration["DataProtection:KeysPath"];
+
+            if (string.IsNullOrWhiteSpace(keysPath))
+            {
+                throw new InvalidOperationException(
+                    "DataProtection:KeysPath is missing from configuration.");
+            }
+
+            Directory.CreateDirectory(keysPath);
+
+            services.AddDataProtection()
+                .SetApplicationName("S2SBridge")
+                .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+
+            services.AddSingleton<IDataProtector>(serviceProvider =>
+            {
+                var provider = serviceProvider
+                    .GetRequiredService<IDataProtectionProvider>();
+
+                return provider.CreateProtector(
+                    "S2SBridge.BackgroundJobs.EmailPayload.v1");
+            });
             #endregion
 
             services.AddScoped<IAuthenticationService,
@@ -105,6 +160,9 @@ namespace S2SBridge.Infrastructure
 
             services.AddScoped<IRefreshTokenService,
                 RefreshTokenService>();
+
+            
+
             return services;
         }
     }

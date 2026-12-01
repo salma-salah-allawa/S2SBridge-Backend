@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using S2SBridge.Application.Common.Results;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
+using S2SBridge.Application.CQRS.Authentication.Commands.Login;
+using S2SBridge.Application.CQRS.Authentication.Commands.RefreshToken;
 using S2SBridge.Application.Interfaces.Authentication;
 using S2SBridge.Infrastructure.Identity;
 

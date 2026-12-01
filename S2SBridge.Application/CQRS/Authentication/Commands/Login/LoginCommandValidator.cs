@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login
+namespace S2SBridge.Application.CQRS.Authentication.Commands.Login
 {
     public sealed class LoginCommandValidator
         : AbstractValidator<LoginCommand>

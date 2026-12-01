@@ -1,7 +1,10 @@
+using Hangfire;
 using Microsoft.AspNetCore.Identity;
+using S2SBridge.API.ExceptionHandling;
 using S2SBridge.API.Extensions;
 using S2SBridge.Application;
 using S2SBridge.Infrastructure;
+using S2SBridge.Infrastructure.BackgroundJobs;
 using S2SBridge.Infrastructure.Identity;
 namespace S2SBridge.API
 {
@@ -21,6 +24,9 @@ namespace S2SBridge.API
             builder.Services.AddApplicationServices();
             builder.Services.AddJwtAuthentication(builder.Configuration);
             builder.Services.AddAuthorization();
+            builder.Services.AddApiRateLimiting();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
 
             var app = builder.Build();
 
@@ -32,11 +38,21 @@ namespace S2SBridge.API
                 app.MapOpenApi();
             }
 
+            app.UseExceptionHandler();
+
             app.UseHttpsRedirection();
 
-            app.UseAuthentication();
-            app.UseAuthorization();
+            app.UseRouting();
 
+            app.UseRateLimiter();
+
+            app.UseAuthentication();
+
+            app.UseAuthorization();
+            app.UseHangfireDashboard("/hangfire", new DashboardOptions
+            {
+                Authorization = new[]{new HangfireDashboardAuthorizationFilter(app.Services.GetRequiredService<IConfiguration>())}
+            });
 
             app.MapControllers();
 

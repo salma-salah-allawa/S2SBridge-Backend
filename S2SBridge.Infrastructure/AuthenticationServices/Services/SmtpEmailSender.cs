@@ -2,7 +2,6 @@
 using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
-using S2SBridge.Application.Interfaces.Authentication;
 using S2SBridge.Infrastructure.AuthenticationServices.Settings;
 
 

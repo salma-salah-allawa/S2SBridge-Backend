@@ -1,6 +1,6 @@
 using S2SBridge.Application.Common.Results;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
-using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
+using S2SBridge.Application.CQRS.Authentication.Commands.Login;
+using S2SBridge.Application.CQRS.Authentication.Commands.RefreshToken;
 
 namespace S2SBridge.Application.Interfaces.Authentication
 {
@@ -12,8 +12,11 @@ namespace S2SBridge.Application.Interfaces.Authentication
             CancellationToken cancellationToken = default);
 
         Task<ResultT<RefreshTokenResponseDto>> RefreshAsync(
-        string refreshToken,
-        CancellationToken cancellationToken = default);
-        Task LogoutAsync(string rawToken, CancellationToken cancellationToken = default);
+            string refreshToken,
+            CancellationToken cancellationToken = default);
+
+        Task LogoutAsync(
+            string rawToken,
+            CancellationToken cancellationToken = default);
     }
 }
