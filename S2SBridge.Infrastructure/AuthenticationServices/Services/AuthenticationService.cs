@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using S2SBridge.Application.Common.Results;
 using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
 using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
@@ -125,15 +125,24 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
                 return InvalidRefreshToken();
 
             if (!await _userManager.IsEmailConfirmedAsync(user))
+            {
+                await _refreshTokenService.LogoutAsync(rotationResult.Token, cancellationToken);
                 return InvalidRefreshToken();
+            }
 
             if (await _userManager.IsLockedOutAsync(user))
+            {
+                await _refreshTokenService.LogoutAsync(rotationResult.Token, cancellationToken);
                 return InvalidRefreshToken();
+            }
 
             var roles = await _userManager.GetRolesAsync(user);
 
             if (roles.Count != 1)
+            {
+                await _refreshTokenService.LogoutAsync(rotationResult.Token, cancellationToken);
                 return InvalidRefreshToken();
+            }
 
             var accessToken =
                 _jwtTokenService.GenerateAccessToken(
@@ -154,6 +163,9 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
             return ResultT<RefreshTokenResponseDto>.Success(
                 response);
         }
+
+        public Task LogoutAsync(string rawToken, CancellationToken cancellationToken = default)
+            => _refreshTokenService.LogoutAsync(rawToken, cancellationToken);
 
         private static ResultT<RefreshTokenResponseDto>
     InvalidRefreshToken()

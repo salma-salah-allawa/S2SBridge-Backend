@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using S2SBridge.Application.Interfaces.Authentication;
 using S2SBridge.Infrastructure.AuthenticationServices.Settings;
@@ -71,10 +71,18 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
 
             await using var transaction =
                 await _context.Database.BeginTransactionAsync(
-                    IsolationLevel.Serializable,
+                    IsolationLevel.ReadCommitted,
                     cancellationToken);
 
+            var familyId = await _context.RefreshTokens.AsNoTracking()
+                .Where(x => x.TokenHash == tokenHash)
+                .Select(x => (Guid?)x.FamilyId)
+                .SingleOrDefaultAsync(cancellationToken);
+            if (familyId is null) return null;
+            await LockFamilyAsync(familyId.Value, cancellationToken);
+
             var existingToken = await _context.RefreshTokens
+                .FromSqlInterpolated($"SELECT * FROM RefreshTokens WITH (UPDLOCK, HOLDLOCK) WHERE TokenHash = {tokenHash}")
                 .SingleOrDefaultAsync(
                     x => x.TokenHash == tokenHash,
                     cancellationToken);
@@ -84,7 +92,6 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
 
             var now = DateTime.UtcNow;
 
-            // Reuse Detection
             if (existingToken.IsRevoked)
             {
                 if (existingToken.ReplacedByTokenId.HasValue)
@@ -101,7 +108,6 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
                 return null;
             }
 
-            // Expiration Check
             if (existingToken.ExpiresAtUtc <= now)
                 return null;
 
@@ -141,26 +147,36 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
                 newRawToken,
                 newRefreshToken.ExpiresAtUtc);
         }
-        private async Task RevokeFamilyAsync(
-            Guid familyId,
-            DateTime now,
-            CancellationToken cancellationToken)
-                {
-                    var activeTokens = await _context.RefreshTokens
-                        .Where(x =>
-                            x.FamilyId == familyId &&
-                            x.RevokedAtUtc == null &&
-                            x.ExpiresAtUtc > now)
-                        .ToListAsync(cancellationToken);
+        public async Task LogoutAsync(string rawToken, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(rawToken)) return;
+            var hash = HashToken(rawToken);
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            var familyId = await _context.RefreshTokens.AsNoTracking()
+                .Where(x => x.TokenHash == hash)
+                .Select(x => (Guid?)x.FamilyId)
+                .SingleOrDefaultAsync(cancellationToken);
+            if (familyId is null) return;
+            await LockFamilyAsync(familyId.Value, cancellationToken);
+            await RevokeFamilyAsync(familyId.Value, DateTime.UtcNow, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
 
-                    foreach (var token in activeTokens)
-                    {
-                        token.RevokedAtUtc = now;
-                    }
+        private async Task LockFamilyAsync(Guid familyId, CancellationToken cancellationToken)
+        {
+            var resource = $"refresh-family:{familyId:D}";
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                DECLARE @result int;
+                EXEC @result = sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
+                IF @result < 0 THROW 50001, 'Session lock unavailable.', 1;", cancellationToken);
+        }
 
-                    await _context.SaveChangesAsync(
-                        cancellationToken);
-                }
+        private async Task RevokeFamilyAsync(Guid familyId, DateTime now, CancellationToken cancellationToken)
+        {
+            await _context.RefreshTokens
+                .Where(x => x.FamilyId == familyId && x.RevokedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAtUtc, (DateTime?)now), cancellationToken);
+        }
 
         private static string GenerateToken()
         {

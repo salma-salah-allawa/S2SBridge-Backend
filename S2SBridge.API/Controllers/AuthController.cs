@@ -1,4 +1,6 @@
-﻿using MediatR;
+using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Logout;
+using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
@@ -87,7 +89,44 @@ namespace S2SBridge.API.Controllers
                     });
             }
 
+            else
+            {
+                ClearRefreshCookie();
+            }
+
             return ToActionResult(result);
+        }
+        [AllowAnonymous]
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+        {
+            var result = await _sender.Send(new LogoutCommand(Request.Cookies["refreshToken"] ?? string.Empty), cancellationToken);
+            ClearRefreshCookie();
+            return ToActionResult(result);
+        }
+
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult Me()
+        {
+            return Ok(new
+            {
+                id = User.FindFirstValue(ClaimTypes.NameIdentifier),
+                email = User.FindFirstValue(ClaimTypes.Email),
+                role = User.FindFirstValue(ClaimTypes.Role)
+            });
+        }
+
+        private void ClearRefreshCookie()
+        {
+            Response.Cookies.Delete("refreshToken", new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Path = "/api/auth",
+                IsEssential = true
+            });
         }
     }
 }
