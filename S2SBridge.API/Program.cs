@@ -23,7 +23,17 @@ namespace S2SBridge.API
             builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.AddApplicationServices();
             builder.Services.AddJwtAuthentication(builder.Configuration);
-            builder.Services.AddAuthorization();
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy("StudentOnly",
+                    policy => policy.RequireRole("Student"));
+
+                options.AddPolicy("FounderOnly",
+                    policy => policy.RequireRole("Founder"));
+
+                options.AddPolicy("AdminOnly",
+                    policy => policy.RequireRole("Admin"));
+            });
             builder.Services.AddApiRateLimiting();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();

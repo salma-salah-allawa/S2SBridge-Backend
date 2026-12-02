@@ -122,7 +122,13 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
                 rotationResult.UserId.ToString());
 
             if (user is null)
+            {
+                await _refreshTokenService.LogoutAsync(
+                    rotationResult.Token,
+                    cancellationToken);
+
                 return InvalidRefreshToken();
+            }
 
             if (!await _userManager.IsEmailConfirmedAsync(user))
             {

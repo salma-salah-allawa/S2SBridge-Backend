@@ -149,7 +149,8 @@ namespace S2SBridge.Infrastructure.AuthenticationServices.Services
         }
         public async Task LogoutAsync(string rawToken, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(rawToken)) return;
+            if (string.IsNullOrWhiteSpace(rawToken) || rawToken.Length != 128)
+                return ;
             var hash = HashToken(rawToken);
             await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             var familyId = await _context.RefreshTokens.AsNoTracking()

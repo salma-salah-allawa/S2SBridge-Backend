@@ -8,8 +8,10 @@ using S2SBridge.Application.CQRS.Authentication.Commands.Login;
 using S2SBridge.Application.CQRS.Authentication.Commands.RefreshToken;
 using S2SBridge.Application.CQRS.Authentication.Commands.Logout;
 
+
 namespace S2SBridge.API.Controllers
 {
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public sealed class AuthController : ApiBaseController
     {
         private readonly ISender _sender;
