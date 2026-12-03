@@ -2,7 +2,7 @@
 using S2SBridge.Application.Common.Results;
 using S2SBridge.Application.Interfaces.Authentication;
 
-namespace S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken
+namespace S2SBridge.Application.CQRS.Authentication.Commands.RefreshToken
 {
     public sealed class RefreshTokenCommandHandler
         : IRequestHandler<

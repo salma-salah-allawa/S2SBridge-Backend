@@ -2,7 +2,7 @@
 using S2SBridge.Application.Common.Results;
 using S2SBridge.Application.Interfaces.Authentication;
 
-namespace S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login
+namespace S2SBridge.Application.CQRS.Authentication.Commands.Login
 {
     public sealed class LoginCommandHandler
         : IRequestHandler<LoginCommand, ResultT<LoginResponseDto>>

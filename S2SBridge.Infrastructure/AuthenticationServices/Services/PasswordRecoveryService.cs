@@ -85,7 +85,7 @@
                 otpHash,
                 TimeSpan.FromMinutes(5),
                 TimeSpan.FromSeconds(60),
-                3,
+                5,
                 TimeSpan.FromMinutes(15),
                 cancellationToken);
 
@@ -99,8 +99,8 @@
                 _emailJob.EnqueueEmail(
                    user.Email,
                     "S2SBridge - Password Reset",
-                    $"Your password reset code is: <h2>{otpCode}</h2>" +
-                    "<p>This code expires in 5 minutes.</p>");
+                    $"Your password reset code is: {otpCode} " +
+                    " This code expires in 5 minutes.");
             }
             catch (Exception ex)
             {

@@ -1,4 +1,4 @@
-﻿namespace S2SBridge.Application.Interfaces.Authentication
+namespace S2SBridge.Application.Interfaces.Authentication
 {
     public interface IRefreshTokenService
     {
@@ -9,5 +9,6 @@
         Task<RefreshTokenRotationResult?> RotateAsync(
             string rawToken,
             CancellationToken cancellationToken = default);
+        Task LogoutAsync(string rawToken, CancellationToken cancellationToken = default);
     }
 }

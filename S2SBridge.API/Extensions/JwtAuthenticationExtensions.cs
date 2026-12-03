@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
@@ -13,10 +13,10 @@ namespace S2SBridge.API.Extensions
         {
             var secretKey = configuration["Jwt:SecretKey"];
 
-            if (string.IsNullOrWhiteSpace(secretKey))
+            if (string.IsNullOrWhiteSpace(secretKey) || Encoding.UTF8.GetByteCount(secretKey) < 32)
             {
                 throw new InvalidOperationException(
-                    "JWT SecretKey is missing from configuration.");
+                    "JWT SecretKey must contain at least 32 bytes.");
             }
 
             services
@@ -40,6 +40,8 @@ namespace S2SBridge.API.Extensions
                             ValidAudience = configuration["Jwt:Audience"],
 
                             ValidateLifetime = true,
+                            ClockSkew = TimeSpan.Zero,
+                            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
 
                             ValidateIssuerSigningKey = true,
                             IssuerSigningKey = new SymmetricSecurityKey(

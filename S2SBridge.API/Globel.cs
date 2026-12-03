@@ -8,5 +8,3 @@ global using S2SBridge.Application.CQRS.Authentication.Commands.VerifyEmail;
 global using S2SBridge.Application.CQRS.Authentication.Commands.ForgetPassword;
 global using S2SBridge.Application.CQRS.Authentication.Commands.ValidateOtp;
 global using S2SBridge.Application.CQRS.Authentication.Commands.ResetPassword;
-global using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.Login;
-global using S2SBridge.Application.CQRS.AuthenticationCQRS.Commands.RefreshToken;
