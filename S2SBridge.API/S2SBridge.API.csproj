@@ -21,4 +21,8 @@
     <ProjectReference Include="..\S2SBridge.Infrastructure\S2SBridge.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DataProtection-Keys\" />
+  </ItemGroup>
+
 </Project>
