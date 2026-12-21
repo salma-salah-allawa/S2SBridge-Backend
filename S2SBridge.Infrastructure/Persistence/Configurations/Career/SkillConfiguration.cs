@@ -24,6 +24,10 @@ namespace S2SBridge.Infrastructure.Persistence.Configurations.Career
 
             builder.HasIndex(x => x.SkillName)
                 .IsUnique();
+
+            builder.Property(x => x.EscoUri)
+                .HasMaxLength(500)
+                .IsRequired(false);
         }
     }
 }

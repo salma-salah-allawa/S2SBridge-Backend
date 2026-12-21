@@ -9,6 +9,7 @@ namespace S2SBridge.Domain.Entities.Career
         public string SkillName { get; set; } = null!;
         public string? Category { get; set; }
         public string? Description { get; set; }
+        public string? EscoUri { get; set; }
         public ICollection<StudentSkill> StudentSkills { get; set; }
             = new HashSet<StudentSkill>();
         public ICollection<CareerTrackSkill> CareerTrackSkills { get; set; }

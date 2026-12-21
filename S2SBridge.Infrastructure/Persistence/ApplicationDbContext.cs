@@ -60,7 +60,8 @@ namespace S2SBridge.Infrastructure.Persistence
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly,type => type.Namespace?
+            .StartsWith("S2SBridge.Infrastructure.Persistence.Configurations.",StringComparison.Ordinal) == true);
         }
     }
 }
